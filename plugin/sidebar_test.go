@@ -27,11 +27,15 @@ func TestSidebarResource(t *testing.T) {
 		}
 	}
 	var reg struct {
+		Metadata     struct{ GitHubRepository string }
 		Capabilities struct {
 			Management bool `json:"management_api"`
 		}
 	}
 	call("plugin.register", &reg)
+	if want := "https://github.com/kolezka/cpa-billion-context"; reg.Metadata.GitHubRepository != want {
+		t.Fatalf("registered GitHub repository = %q; want %q", reg.Metadata.GitHubRepository, want)
+	}
 	if !reg.Capabilities.Management {
 		t.Fatal("management capability missing")
 	}

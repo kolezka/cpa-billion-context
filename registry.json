@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "plugins": [
+    {
+      "id": "bili-executor",
+      "name": "Bili for CLIProxyAPI",
+      "description": "Use Bili context compression per conversation with bc/<model>. Requires a separately running local Bili sidecar.",
+      "author": "kolezka",
+      "repository": "https://github.com/kolezka/cpa-billion-context",
+      "homepage": "https://github.com/kolezka/cpa-billion-context#readme",
+      "license": "MIT",
+      "tags": ["Executor", "Context Compression", "Bili"]
+    }
+  ]
+}

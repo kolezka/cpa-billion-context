@@ -1,0 +1,66 @@
+name: Release build
+
+on:
+  push:
+    branches:
+      - 'release-candidate/v*'
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: ${{ matrix.goos }}/${{ matrix.goarch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-22.04, goos: linux, goarch: amd64 }
+          - { runner: ubuntu-24.04-arm, goos: linux, goarch: arm64 }
+          - { runner: macos-15-intel, goos: darwin, goarch: amd64 }
+          - { runner: macos-15, goos: darwin, goarch: arm64 }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: plugin/go.mod
+          cache: false
+      - name: Derive version from tag
+        id: version
+        env:
+          TAG: ${{ github.ref_name }}
+          GOOS_TARGET: ${{ matrix.goos }}
+          GOARCH_TARGET: ${{ matrix.goarch }}
+        run: |
+          tag=${TAG#release-candidate/}
+          version=${tag#v}
+          if ! [[ $version =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Tag '$TAG' is not v<major>.<minor>.<patch>[-prerelease]" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "name=bili-executor_${version}_${GOOS_TARGET}_${GOARCH_TARGET}" >> "$GITHUB_OUTPUT"
+      # Rejects a tag whose version differs from the metadata the built library registers.
+      - name: Test, build, ABI smoke and package
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          GOOS_TARGET: ${{ matrix.goos }}
+          GOARCH_TARGET: ${{ matrix.goarch }}
+        run: sh scripts/release/build.sh "$VERSION" "$GOOS_TARGET" "$GOARCH_TARGET" "$RUNNER_TEMP/dist"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.version.outputs.name }}
+          path: ${{ runner.temp }}/dist/${{ steps.version.outputs.name }}.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
