@@ -1,0 +1,4 @@
+/.reference/
+/.build/
+/plugin/.local/
+/integration/websocket/.run-*/

@@ -1,0 +1,9 @@
+diff --git a/src/features/plugins/PluginResourcePage.tsx b/src/features/plugins/PluginResourcePage.tsx
+index 051f035..a440c44 100644
+--- a/src/features/plugins/PluginResourcePage.tsx
++++ b/src/features/plugins/PluginResourcePage.tsx
+@@ -15,0 +16 @@ import styles from './PluginResourcePage.module.scss';
++import { BiliPanel } from './BiliPanel';
+@@ -106,0 +108,2 @@ export function PluginResourcePage() {
++      ) : resource.pluginID === 'bili-executor' && resource.menu.path === '/v0/resource/plugins/bili-executor/ui' ? (
++        <BiliPanel className={styles.frame} />

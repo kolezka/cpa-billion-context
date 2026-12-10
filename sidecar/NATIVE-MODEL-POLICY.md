@@ -1,0 +1,13 @@
+# Native callback model policy
+
+> **Current plugin:** the plugin no longer sends the `bc/` marker or the `cpa-bili-callback-v1` bearer, so this patch does not fire for it. Bili gets its model policy from a provider entry for the fixed callback origin set by `BILI_CALLBACK_ADDR`; see [Callback origin and Bili model policy](../plugin/README.md#callback-origin-and-bili-model-policy-required). The compatibility behavior below applies only to older plugins that send that marker.
+
+The native CLIProxyAPI plugin sends `bc/<model>` to Bili with a fresh local callback URL for each turn. The socket is the reply destination, not the identity of the provider used for model settings. Matching the standalone URL literally therefore misses the model table.
+
+For the macOS native sidecar release, apply `patch-native-model-policy.mjs <package>/dist` **after** the ref-floor and callback-accounting patches. It rejects any tree whose touched chunks differ from the known accounting build. Do not apply to an unverified version. The existing plugin must emit its callback marker; an unmarked request uses Bili's usual lookup. Actual transport routes continue to take precedence and are never rewritten by model-policy lookup.
+
+The callback uses only context and output limits, provider pressure threshold and prompt pack, and the optional per-model minimum pressure benefit. The patch reads those values from the provider entry matching its build profile. The public fixture uses `https://provider.example.invalid`, a policy lookup key, not a network destination. Its per-model minimum belongs on that model's row, not in global settings. This does not change billing rates, authentication, proxy selection, destination, session history, or standalone route matching.
+
+Run `node test/native-model-policy.mjs <package>/dist <config.json>` against the staged tree. After a model request, `[cliproxy-model-policy]` in the Bili log records numeric settings and the selected pack, not conversation IDs, credentials, or prompts. Compression starts to be considered at the configured pressure threshold; that threshold is not a hard context cap or a savings guarantee.
+
+The 0.1.219 profile is built by `build-entry.sh`. Its provider key comes from the pinned regression fixture `test/fixtures/model-policy.json`; actual model settings and prices come from the operator's sidecar configuration, not that fixture. Changing the build profile changes the output digest and requires a newly reviewed release. The management patches are applied to the policy output. See [the patch chain](NATIVE-MANAGEMENT.md) for the expected digests.

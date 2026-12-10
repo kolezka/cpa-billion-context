@@ -1,0 +1,63 @@
+{
+  "providers": {
+    "https://provider.example.invalid": {
+      "models": {
+        "claude-opus-5-5": {
+          "context": 1000000,
+          "output": 64000,
+          "compress": {
+            "minPressureBenefitTokens": 50000
+          }
+        },
+        "claude-sonnet-5-5": {
+          "context": 1000000,
+          "output": 64000
+        },
+        "claude-fable-5-1": {
+          "context": 1000000,
+          "output": 64000
+        },
+        "claude-fable-5-2": {
+          "context": 1000000,
+          "output": 64000
+        },
+        "claude-haiku-5-5": {
+          "context": 1000000,
+          "output": 64000
+        },
+        "gpt-6.1-sol": {
+          "context": 1050000,
+          "output": 128000
+        },
+        "gpt-6-sol": {
+          "context": 1050000,
+          "output": 128000
+        },
+        "gpt-6-astra": {
+          "context": 1050000,
+          "output": 128000
+        },
+        "gpt-6-luna": {
+          "context": 1050000,
+          "output": 128000
+        },
+        "gpt-5.6-sol": {
+          "context": 1050000,
+          "output": 128000
+        },
+        "gpt-5.6-terra": {
+          "context": 1050000,
+          "output": 128000
+        },
+        "gpt-5.6-luna": {
+          "context": 1050000,
+          "output": 128000
+        }
+      },
+      "compress": {
+        "maxContextLimit": "20%",
+        "promptPack": "lean"
+      }
+    }
+  }
+}
