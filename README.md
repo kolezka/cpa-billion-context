@@ -15,7 +15,7 @@ Keep using your usual client, endpoint, and API key. When a coding conversation 
 
 The store installs the native **`bili-executor` library only**. First prepare and start a [paired Bili sidecar](sidecar/README.md) on the host. Set the [host environment and caller binding](#3-connect-cliproxyapi-to-the-sidecar) before enabling the plugin. Keep the host’s existing `plugins.dir`; you do not need to copy a second library into it.
 
-For the [v0.1.0 release](https://github.com/kolezka/cpa-billion-context/releases/tag/v0.1.0), you can use the project’s own registry without waiting for an official listing. Merge this source into `plugins.store-sources` in the host config, then reload the config, open **Plugins** in Management Center, and install **Bili for CLIProxyAPI**. Once it is listed in the official store, the extra source is unnecessary.
+You can use the project’s own registry without waiting for an official listing. The version in the URL below pins the registry entry, not the plugin binary. Check the [latest release](https://github.com/kolezka/cpa-billion-context/releases/latest) for available ZIPs. Merge this source into `plugins.store-sources` in the host config, then reload the config, open **Plugins** in Management Center, and install **Bili for CLIProxyAPI**. Once it is listed in the official store, the extra source is unnecessary.
 
 ```yaml
 plugins:
@@ -24,7 +24,7 @@ plugins:
     - https://raw.githubusercontent.com/kolezka/cpa-billion-context/v0.1.0/registry.json
 ```
 
-The release ZIPs are named by OS and CPU. They contain the plugin, not the sidecar or dashboard. If you prefer to build both components from source, follow the walkthrough below.
+Choose the ZIP for your **host's** OS and CPU. The `v0.1.0` release has macOS and Linux builds for amd64 and arm64. Windows users need a release with a `windows_amd64` or `windows_arm64` ZIP. Each ZIP contains only the native library (`.dll`, `.dylib` or `.so`) and its license notices. The sidecar and dashboard are separate. The source installer below supports macOS and Linux, not Windows. If you prefer to build both components from source, follow the walkthrough below.
 
 ## Set up one caller
 

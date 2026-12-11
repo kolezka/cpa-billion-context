@@ -1,6 +1,9 @@
-// Loads the built plugin with dlopen, runs the ABI handshake and prints the
-// plugin.register response envelope to stdout.
+// Loads the packaged library and prints its plugin.register response.
+#ifdef _WIN32
+#include <windows.h>
+#else
 #include <dlfcn.h>
+#endif
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -39,6 +42,18 @@ int main(int argc, char **argv) {
 		fprintf(stderr, "usage: %s <library>\n", argv[0]);
 		return 2;
 	}
+#ifdef _WIN32
+	HMODULE lib = LoadLibraryA(argv[1]);
+	if (lib == NULL) {
+		fprintf(stderr, "LoadLibrary failed: %lu\n", GetLastError());
+		return 1;
+	}
+	cliproxy_plugin_init_fn init = (cliproxy_plugin_init_fn)GetProcAddress(lib, "cliproxy_plugin_init");
+	if (init == NULL) {
+		fprintf(stderr, "GetProcAddress cliproxy_plugin_init failed: %lu\n", GetLastError());
+		return 1;
+	}
+#else
 	void *lib = dlopen(argv[1], RTLD_NOW | RTLD_LOCAL);
 	if (lib == NULL) {
 		fprintf(stderr, "dlopen failed: %s\n", dlerror());
@@ -49,6 +64,7 @@ int main(int argc, char **argv) {
 		fprintf(stderr, "dlsym cliproxy_plugin_init failed: %s\n", dlerror());
 		return 1;
 	}
+#endif
 	// No host callbacks: registration must not need the host.
 	cliproxy_host_api host = {1, NULL, NULL, NULL};
 	cliproxy_plugin_api plugin;
