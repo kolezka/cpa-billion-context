@@ -57,5 +57,5 @@ jobs:
         run: |
           docker run --rm --network none --entrypoint sh bili-sidecar-ci -ec '
             echo "0432b44667eac99d9e66aabbec11f8b30793d4b91fdad8ad5c5ab0c04de03b10  /opt/bili/managed-release.mjs" | sha256sum -c -
-            test "$(node /opt/bili/managed-release.mjs digest /usr/local/lib/node_modules/billion-context/dist)" = "sha256:c1aacc8d208eef75a87e0e70ddf5bf6f932706a0f9979877d9e56292344d793c"
+            test "$(node /opt/bili/managed-release.mjs digest /usr/local/lib/node_modules/billion-context/dist)" = "sha256:be9f42e303d5c40cc96b8bc182203e9487290891ffbb473be3c62c9506aad88d"
           '

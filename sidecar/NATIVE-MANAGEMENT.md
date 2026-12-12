@@ -34,8 +34,9 @@ Since 0.1.219 the package splits its code into ES-module chunks under `dist/chun
 | `patch-embedded-confirm.mjs` | `bili-KKNVCWT4.js` | `fd762394...` | `2043be425b64a60bef2184421c5e43b0a3013ab8737c63c73820231ca7df0cbb` |
 | `patch-managed-release.mjs` | `bili-KKNVCWT4.js` | `2043be42...` | `f795b01f28f7cd4d033c4c156da919f3b5f226d7e8ee0beda80e200cc20c58ea` |
 | `patch-dashboard-controls.mjs` | `bili-KKNVCWT4.js` | `f795b01f...` | `2addd8930f0dde83f3b8918feb3bd7bc2c4f68c457c0db7617b8c79112468221` |
+| `patch-terminal-turns.mjs` | `bili-74GWUQYD.js` | `3b3638ab...` | `552a9013161d5eacf3bcb13f2282b19fd75e95503163c2e47fcccbe219ad54ac` |
 
-The whole tree is pinned with the managed launcher's digest (`node managed-release.mjs digest <dist>`: every entry's type, path, exec bit and content hash). Stock npm 0.1.219 `dist/` is `sha256:eb88cb50df35695a908a101d08fa2b66695e6ed773c6c5ec92e11045d36769ce`; the paired tree is `sha256:c1aacc8d208eef75a87e0e70ddf5bf6f932706a0f9979877d9e56292344d793c`. `build-entry.mjs` checks both and the Dockerfile checks the paired digest again.
+The whole tree is pinned with the managed launcher's digest (`node managed-release.mjs digest <dist>`: every entry's type, path, exec bit and content hash). Stock npm 0.1.219 `dist/` is `sha256:eb88cb50df35695a908a101d08fa2b66695e6ed773c6c5ec92e11045d36769ce`; the paired tree is `sha256:be9f42e303d5c40cc96b8bc182203e9487290891ffbb473be3c62c9506aad88d`. `build-entry.mjs` checks both and the Dockerfile checks the paired digest again.
 
 The management patches run after the accounting and model-policy patches, so the ref-floor, accounting and model-policy code is byte-identical to the build without them. The image re-runs the ref-floor, model-policy and callback-accounting tests on the finished tree. The default command starts the packaged entry with `start --no-auto-update`. Managed updates require the verified launcher and an operator-provisioned store.
 
