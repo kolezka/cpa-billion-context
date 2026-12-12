@@ -5,9 +5,11 @@ The [native executor](../plugin/README.md) connects CLIProxyAPI to a local Bili 
 | Artifact | Digest for the 0.1.219 build |
 | --- | --- |
 | Upstream npm `dist/` tree (`managed-release.mjs digest`) | `sha256:eb88cb50df35695a908a101d08fa2b66695e6ed773c6c5ec92e11045d36769ce` |
-| Paired `dist/` tree | `sha256:c1aacc8d208eef75a87e0e70ddf5bf6f932706a0f9979877d9e56292344d793c` |
+| Paired `dist/` tree | `sha256:be9f42e303d5c40cc96b8bc182203e9487290891ffbb473be3c62c9506aad88d` |
 | Managed launcher | `0432b44667eac99d9e66aabbec11f8b30793d4b91fdad8ad5c5ab0c04de03b10` |
 | Served panel HTML | `74c1d344823fc9b255b714d0a2d5ff8ee9e9f237707f1517b3e3d4311fde131e` |
+
+On the plugin’s streaming Messages route, a thinking-only `end_turn` gets one retry. If the retry also returns no visible text or tool call, Bili sends the client an error instead of reporting success. Two consecutive rounds of failed `decompress` calls also stop with an error if the second produces no new failure. Requests without the plugin turn header keep their previous behavior.
 
 From the repository root with Node 24, build a new entry offline from the official package:
 

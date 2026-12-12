@@ -3,10 +3,11 @@ RUN npm install --global billion-context@0.1.219 && npm cache clean --force
 COPY . /build/
 RUN set -eu; pkg="$(npm root -g)/billion-context"; \
     /build/build-entry.sh "$pkg/dist" "$pkg/dist.paired"; mv "$pkg/dist" "$pkg/dist.stock"; mv "$pkg/dist.paired" "$pkg/dist"; rm -rf "$pkg/dist.stock"; \
-    test "$(node /build/managed-release.mjs digest "$pkg/dist")" = "sha256:c1aacc8d208eef75a87e0e70ddf5bf6f932706a0f9979877d9e56292344d793c"; \
+    test "$(node /build/managed-release.mjs digest "$pkg/dist")" = "sha256:be9f42e303d5c40cc96b8bc182203e9487290891ffbb473be3c62c9506aad88d"; \
     BILI_SQLITE_AUTO_DOWNLOAD=0 node /build/test/ref-floor-roundtrip.mjs "$pkg/dist"; \
     node /build/test/native-model-policy.mjs "$pkg/dist" /build/test/fixtures/model-policy.json; \
-    node /build/test/callback-key-accounting.mjs "$pkg/dist/index.js"
+    node /build/test/callback-key-accounting.mjs "$pkg/dist/index.js"; \
+    node /build/test/terminal-turns.mjs "$pkg/dist/index.js"
 
 FROM node:24-slim
 COPY --from=build /usr/local/lib/node_modules/billion-context /usr/local/lib/node_modules/billion-context
