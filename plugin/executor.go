@@ -49,7 +49,7 @@ func handleMethodWithHost(method string, raw []byte, callHost hostCall) ([]byte,
 		if os.Getenv("BILI_EXPERIMENTAL_RESPONSES") == "1" {
 			formats = append(formats, "responses")
 		}
-		return okEnvelope(map[string]any{"schema_version": 10, "metadata": map[string]any{"Name": identifier, "Version": "0.1.0", "Author": "kolezka", "GitHubRepository": "https://github.com/kolezka/cliproxyapi-bili", "ConfigFields": []any{routingModeField, sidecarsField, sharedSidecarField}}, "capabilities": map[string]any{"management_api": os.Getenv("BILI_SIDECAR_URL") != "", "executor": true, "model_provider": true, "model_router": true, "executor_model_scope": "static", "executor_input_formats": formats, "executor_output_formats": formats, "response_interceptor": true, "response_stream_interceptor": true}})
+		return okEnvelope(map[string]any{"schema_version": 10, "metadata": map[string]any{"Name": identifier, "Version": "0.1.1", "Author": "kolezka", "GitHubRepository": "https://github.com/kolezka/cpa-billion-context", "ConfigFields": []any{routingModeField, sidecarsField, sharedSidecarField}}, "capabilities": map[string]any{"management_api": os.Getenv("BILI_SIDECAR_URL") != "", "executor": true, "model_provider": true, "model_router": true, "executor_model_scope": "static", "executor_input_formats": formats, "executor_output_formats": formats, "response_interceptor": true, "response_stream_interceptor": true}})
 	case "response.intercept_after", "response.intercept_stream_chunk":
 		return interceptSessionHeader(method, raw)
 	case "management.register":
