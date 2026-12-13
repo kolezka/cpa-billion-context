@@ -7,10 +7,43 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"runtime"
 	"syscall"
 	"testing"
 	"time"
 )
+
+func isRefusedDial(goos string, err error) bool {
+	if goos == "windows" {
+		// Winsock reports WSAECONNREFUSED, not Go's synthetic Windows ECONNREFUSED.
+		return errors.Is(err, syscall.Errno(10061))
+	}
+	return errors.Is(err, syscall.ECONNREFUSED)
+}
+
+func TestWindowsRefusedDial(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		err  error
+		want bool
+	}{
+		{"refused", syscall.Errno(10061), true},
+		{"reset", syscall.Errno(10054), false},
+		{"timeout", context.DeadlineExceeded, false},
+		{"message only", errors.New("connection refused"), false},
+		{"connected", nil, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			err := tc.err
+			if err != nil {
+				err = &net.OpError{Op: "dial", Net: "tcp", Err: err}
+			}
+			if got := isRefusedDial("windows", err); got != tc.want {
+				t.Fatalf("isRefusedDial(windows, %v) = %t, want %t", err, got, tc.want)
+			}
+		})
+	}
+}
 
 func TestStreamSignalRejectedBeforeConnect(t *testing.T) {
 	for i := 0; i < 32; i++ {
@@ -43,7 +76,7 @@ func assertRejectedSignalClosed(t *testing.T) {
 	if conn != nil {
 		conn.Close()
 	}
-	if !errors.Is(dialErr, syscall.ECONNREFUSED) {
+	if !isRefusedDial(runtime.GOOS, dialErr) {
 		t.Fatalf("failed startup left listener reachable or probe invalid: %v", dialErr)
 	}
 }
@@ -98,7 +131,7 @@ func TestStreamSignalParentCanceledBeforeConnect(t *testing.T) {
 	case <-time.After(time.Second):
 		t.Fatal("startup waited for the delayed host callback")
 	}
-	if err := probe(); !errors.Is(err, syscall.ECONNREFUSED) {
+	if err := probe(); !isRefusedDial(runtime.GOOS, err) {
 		t.Fatalf("listener after cancellation: %v", err)
 	}
 }
@@ -165,7 +198,7 @@ func TestStreamSignalClosesObserverAndListener(t *testing.T) {
 				conn.Close()
 				t.Fatal("turn listener remained open")
 			}
-			if !errors.Is(err, syscall.ECONNREFUSED) {
+			if !isRefusedDial(runtime.GOOS, err) {
 				t.Fatalf("unexpected dial failure: %v", err)
 			}
 		})
