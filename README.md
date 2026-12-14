@@ -11,6 +11,21 @@ Keep using your usual client, endpoint, and API key. When a coding conversation 
 | [`panel/`](panel/) | Adds Bili’s dashboard to the CLIProxyAPI Management Center. | **Optional.** You can send requests and check sessions without building a panel. |
 | [`integration/native/`](integration/native/README.md) | Starts disposable hosts, sidecars, and test providers to check real requests end to end. | **For contributors.** Do not install these scripts on your server. |
 
+## Install from the CPA plugin store
+
+The store installs the native **`bili-executor` library only**. First prepare and start a [paired Bili sidecar](sidecar/README.md) on the host. Set the [host environment and caller binding](#3-connect-cliproxyapi-to-the-sidecar) before enabling the plugin. Keep the host’s existing `plugins.dir`; you do not need to copy a second library into it.
+
+You can use the project’s own registry without waiting for an official listing. The version in the URL below pins the registry entry, not the plugin binary. Check the [latest release](https://github.com/kolezka/cpa-billion-context/releases/latest) for available ZIPs. Merge this source into `plugins.store-sources` in the host config, then reload the config, open **Plugins** in Management Center, and install **Bili for CLIProxyAPI**. Once it is listed in the official store, the extra source is unnecessary.
+
+```yaml
+plugins:
+  enabled: true
+  store-sources:
+    - https://raw.githubusercontent.com/kolezka/cpa-billion-context/v0.1.0/registry.json
+```
+
+Choose the ZIP for your **host's** OS and CPU. The `v0.1.0` release has macOS and Linux builds for amd64 and arm64. Windows users need a release with a `windows_amd64` or `windows_arm64` ZIP. Each ZIP contains only the native library (`.dll`, `.dylib` or `.so`) and its license notices. The sidecar and dashboard are separate. The source installer below supports macOS and Linux, not Windows. If you prefer to build both components from source, follow the walkthrough below.
+
 ## Set up one caller
 
 This walkthrough is for **one client key on one macOS or Linux machine**. Start with a CLIProxyAPI host that supports native executor plugins and the `model.route` hook. Confirm that your client can get a reply from a plain model first. Bili does not supply a model, provider account, or API key.
