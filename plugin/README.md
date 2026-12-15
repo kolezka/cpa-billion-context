@@ -1,6 +1,6 @@
 # Bili model routing for CLIProxyAPI
 
-The plugin advertises `bc/<id>` for every model the host's credentials serve (`host.auth.models`). The host reads this list at start, on config reload and on plugin load, so `/v1/models` may miss `bc/` models until a reload (after a cold start the host can read it before OAuth credentials load). Requests do not depend on the list: the plugin also claims every `bc/<model>` request through the host's `model.route` hook, in both routing modes. Keep the private sidecar URL and caller binding described below. The nested call uses the selected underlying model and leaves provider selection to CLIProxyAPI.
+The plugin mirrors the host's current model list: each plain model gets a `bc/<exact host ID>` entry. Model-list interception reconciles static entries against the current response, so credential changes appear on the next list request once the host sees them. Requests do not depend on the list: the plugin claims `bc/<model>` through the host's `model.route` hook in both routing modes. Keep the private sidecar URL and caller binding described below. The nested call uses the selected underlying model and leaves provider selection to CLIProxyAPI.
 
 The plugin setting `routing_mode` (`plugins.configs.bili-executor.routing_mode`) chooses which requests use Bili:
 

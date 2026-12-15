@@ -2,6 +2,14 @@
 
 Each harness starts disposable CLIProxyAPI, Bili and provider processes on loopback. Run from the repository root with the [built plugin](../../plugin/README.md#build), a CLIProxyAPI host executable and the installed Bili package. None of them need production credentials.
 
+## Live model aliases
+
+```sh
+uv run --no-project python integration/native/live-catalog.py "$HOST_BIN" "$PLUGIN_DIR" "$BILI_PACKAGE"
+```
+
+On CLIProxyAPI v8.1.21 the fixture adds, disables and re-enables a synthetic credential after the file watcher starts. It checks the plain and prefixed IDs, then compares both Chat Completions routes at the loopback provider and in Bili's forward log.
+
 ## OpenClaw translated Messages streams
 
 With OpenClaw on `PATH`, run the native client against an isolated host, Bili process and scripted provider:

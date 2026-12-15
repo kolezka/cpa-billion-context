@@ -43,6 +43,13 @@ func interceptSessionHeader(method string, raw []byte) ([]byte, error) {
 		}
 		return okEnvelope(interceptResponse{})
 	}
+	if method == "response.intercept_after" && req.Kind == "model_list" {
+		body, err := mirrorCatalog(req.Body, req.SourceFormat)
+		if err != nil {
+			return nil, err
+		}
+		return okEnvelope(interceptResponse{Body: body})
+	}
 	if method == "response.intercept_after" && req.Kind != "execution" {
 		return okEnvelope(interceptResponse{})
 	}
